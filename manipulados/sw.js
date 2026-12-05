@@ -1,5 +1,5 @@
 // Service worker: app shell offline. Data calls to Supabase always go to the network.
-const CACHE = 'manipulados-v2';
+const CACHE = 'manipulados-v3';
 const SHELL = [
   './',
   './index.html',

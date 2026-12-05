@@ -362,7 +362,7 @@ document.addEventListener('click',async e=>{
  else if(a==='reset'){if(!resetArm){resetArm=true;setTimeout(()=>{resetArm=false;if(tab()==='estoque')render()},4000)}else{resetArm=false;S.checks={};fila=fila.filter(o=>o.t!=='mark');enfileira({t:'limpa'})}}
  else if(a==='csv'){csv();return}
  else if(a==='sair'){await sb.auth.signOut();try{localStorage.removeItem(CK)}catch(e){}location.reload();return}
- else if(a==='modo'){loginModo=loginModo==='entrar'?'criar':'entrar';telaLogin();return}
+
  render();
 });
 document.addEventListener('change',e=>{
@@ -377,36 +377,25 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid){flus
 setInterval(()=>{if(tab()!=='estoque')render()},60000);
 
 /* ---------- login ---------- */
-let loginModo='entrar';
 function telaLogin(msg,err){
  $('app').hidden=true;$('hdr').hidden=true;$('v-login').hidden=false;
- const criar=loginModo==='criar';
- $('v-login').innerHTML=`<h2>${criar?'Criar sua conta':'Entrar'}</h2>
- <p>${criar?'Use seu e-mail e uma senha. Na primeira entrada, seus manipulados e marcações já aparecem.':'Entre uma vez neste aparelho e ele fica conectado.'}</p>
+ $('v-login').innerHTML=`<h2>Entrar</h2>
+ <p>Entre uma vez neste aparelho e ele fica conectado.</p>
  ${msg?`<p class="msg${err?' err':''}">${esc(msg)}</p>`:''}
  <form id="fl"><label>E-mail<input type="email" name="email" autocomplete="email" required></label>
- <label>Senha<input type="password" name="senha" autocomplete="${criar?'new-password':'current-password'}" minlength="6" required></label>
- <button class="tudo" type="submit">${criar?'Criar conta':'Entrar'}</button></form>
- <button class="link" data-a="modo">${criar?'Já tenho conta — entrar':'Primeira vez? Criar conta'}</button>`;
+ <label>Senha<input type="password" name="senha" autocomplete="current-password" required></label>
+ <button class="tudo" type="submit">Entrar</button></form>`;
  $('fl').onsubmit=async ev=>{
   ev.preventDefault();const f=new FormData(ev.target),email=f.get('email').trim(),senha=f.get('senha');
   ev.target.querySelector('button').disabled=true;
-  if(loginModo==='criar'){
-   const{data,error}=await sb.auth.signUp({email,password:senha,options:{emailRedirectTo:location.href.split('#')[0]}});
-   if(error)return telaLogin(traduz(error),true);
-   if(!data.session){loginModo='entrar';return telaLogin('Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre aqui.')}
-  }else{
-   const{error}=await sb.auth.signInWithPassword({email,password:senha});
-   if(error)return telaLogin(traduz(error),true);
-  }
+  const{error}=await sb.auth.signInWithPassword({email,password:senha});
+  if(error)return telaLogin(traduz(error),true);
  };
 }
 function traduz(e){
  const m=(e&&e.message)||'';
  if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';
  if(/not confirmed/i.test(m))return 'Falta confirmar o e-mail: abra o link que chegou na sua caixa de entrada.';
- if(/already registered/i.test(m))return 'Esse e-mail já tem conta. Use "Entrar".';
- if(/at least/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';
  return m||'Não foi possível concluir. Verifique a internet e tente de novo.';
 }
 
