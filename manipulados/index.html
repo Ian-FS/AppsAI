@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meus manipulados</title>
+<meta name="theme-color" content="#3b39a3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Manipulados">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101026);--soft:light-dark(#eeedfc,#1c1b3d);--line:light-dark(#dcdaf3,#2d2c58);--ink:light-dark(#16153a,#ecebff);--mute:light-dark(#5d5c80,#a9a8d0);--ind:light-dark(#3b39a3,#8f8cf5);--indbg:light-dark(#3b39a3,#5754d6);--on:#fff;--late:light-dark(#d4432d,#ff7a63);--latebg:light-dark(#fdebe7,#3a1d1d);--ok:light-dark(#1f7a4d,#5fd39a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--indbg);color:var(--on);padding:calc(22px + env(safe-area-inset-top)) 0 0}
+.top h1{font-size:clamp(28px,6vw,40px);font-weight:800}
+.top .sub{opacity:.85;font-size:14px;margin:4px 0 16px}
+.prog{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.prog b{font-size:28px;font-weight:800;white-space:nowrap}
+.bar{flex:1;height:10px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .3s}
+.tabs{display:flex;gap:4px}
+.tabs a{flex:1;text-align:center;padding:12px 6px;color:var(--on);text-decoration:none;font-weight:600;border-radius:12px 12px 0 0;opacity:.8;font-size:15px}
+.tabs a[aria-current]{background:var(--bg);color:var(--ink);opacity:1}
+.sync{font-size:12px;opacity:.75;margin:-10px 0 12px}
+
+.dnav{display:flex;align-items:center;gap:8px;padding:18px 0 6px}
+.dnav h2{flex:1;font-size:20px;font-weight:700}
+.dnav h2 small{display:block;font-size:14px;color:var(--mute);font-weight:500;text-transform:capitalize}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:20px;flex:none}
+.pill{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:600;font-size:14px;flex:none}
+.turno{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 14px;padding:18px 0;border-top:1px solid var(--line)}
+.turno:first-of-type{border-top:0}
+.hora{font-size:24px;font-weight:800;color:var(--ind);white-space:nowrap;padding-top:2px}
+.turno.late .hora{color:var(--late)}
+.turno.ok .hora{color:var(--ok)}
+.turno h3{font-size:19px;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.ok .chip{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.late .chip{background:var(--latebg);color:var(--late)}
+.nota{margin:4px 0 10px;color:var(--mute);font-size:14px}
+.itens{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);transition:background .15s,border-color .15s}
+.item b{display:block;font-weight:600;font-size:16px}
+.item small{display:block;color:var(--mute);font-size:13px}
+.box{width:28px;height:28px;flex:none;border-radius:8px;border:2px solid var(--ind);display:grid;place-items:center}
+.item.on{background:var(--soft);border-color:var(--ind)}
+.item.on .box{background:var(--indbg);border-color:var(--indbg)}
+.item.on .box::after{content:"";width:12px;height:7px;border:3px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.item.on b{text-decoration:line-through;text-decoration-color:var(--mute)}
+.late .item:not(.on){border-color:color-mix(in srgb,var(--late) 50%,var(--line))}
+.tudo{margin-top:10px;height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--indbg);color:#fff;font-weight:600;font-size:14px}
+.tudo.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.off{color:var(--mute);padding:24px 0}
+
+.wk{margin:6px 0 10px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.wr{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(var(--nt,5),minmax(0,1fr));align-items:center;border-top:1px solid var(--line)}
+.wr:first-child{border-top:0;background:var(--soft);font-size:12px;font-weight:600;color:var(--mute)}
+.wr>*{padding:8px 4px;text-align:center}
+.wr .dl{text-align:left;padding-left:12px;font-weight:600;font-size:14px;background:none;border:0;min-height:48px}
+.wr .dl small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.wr.hj{background:color-mix(in srgb,var(--ind) 8%,transparent)}
+.dot{width:30px;height:30px;border-radius:50%;margin:auto;display:grid;place-items:center;font-size:13px;font-weight:700;border:2px solid var(--line)}
+.dot.ok{background:var(--indbg);border-color:var(--indbg);color:#fff}
+.dot.part{border-color:var(--ind);color:var(--ind);background:var(--soft)}
+.dot.late{border-color:var(--late);color:var(--late);background:var(--latebg)}
+.dot.off{border-style:dashed;opacity:.4}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:8px 0}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg .dot{width:18px;height:18px;margin:0;border-width:2px}
+.resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 24px}
+.resumo div{background:var(--soft);border-radius:14px;padding:12px}
+.resumo b{display:block;font-size:clamp(22px,5vw,28px);font-weight:800}
+.resumo span{font-size:13px;color:var(--mute)}
+.resumo .bad b{color:var(--late)}
+
+.alerta{border-radius:16px;padding:14px 16px;margin:18px 0 0;background:var(--latebg);border:1px solid color-mix(in srgb,var(--late) 40%,transparent)}
+.alerta h3{font-size:16px;color:var(--late);margin-bottom:4px}
+.alerta p{margin:4px 0;font-size:15px}
+.info{background:var(--soft);border:1px solid var(--line)}
+.info h3{color:var(--ind)}
+.cards{display:grid;gap:12px;margin:16px 0 24px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px}
+.card.warn{border-color:var(--late)}
+.card h3{font-size:18px}
+.card .comp{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.mbar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin:6px 0 12px}
+.mbar i{display:block;height:100%;background:var(--indbg)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
+.folga{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:14px;background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.folga.neg{background:var(--latebg);color:var(--late)}
+.cfg{border-top:1px solid var(--line);padding:20px 0 calc(40px + env(safe-area-inset-bottom))}
+.cfg h2{font-size:20px;margin-bottom:6px}
+.cfg p{color:var(--mute);font-size:14px;margin:0 0 12px}
+.fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.fl label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.fl input{height:44px;font-size:16px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* login */
+.login{max-width:420px;margin:0 auto;padding:40px max(4vw,18px)}
+.login h2{font-size:24px;margin-bottom:8px}
+.login p{color:var(--mute);font-size:15px;margin:0 0 18px}
+.login form{display:grid;gap:12px}
+.login label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.login input{height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.login .tudo{height:48px;margin:0}
+.msg{font-size:14px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.msg.err{background:var(--latebg);color:var(--late)}
+.link{background:none;border:0;color:var(--ind);font-weight:600;padding:8px 0;text-decoration:underline}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1 id="titulo">Meus manipulados</h1>
+    <p class="sub" id="subtitulo">&nbsp;</p>
+    <div id="hdr" hidden>
+      <div class="prog"><b id="pnum">0/0</b><div class="bar"><i id="pbar" style="width:0"></i></div></div>
+      <p class="sync" id="sync">Carregando…</p>
+      <nav class="tabs">
+        <a href="#hoje" data-tab="hoje">Dia</a>
+        <a href="#semana" data-tab="semana">Semana</a>
+        <a href="#estoque" data-tab="estoque">Estoque e validade</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<section class="login" id="v-login" hidden></section>
+<main class="wrap" id="app" hidden>
+  <section id="v-hoje"></section>
+  <section id="v-semana" hidden></section>
+  <section id="v-estoque" hidden></section>
+</main>
+
+<script src="../shared/supabase-2.120.0.js"></script>
+<script>
+{
+/* ---------- Supabase ---------- */
+const SB_URL='https://oaovczhkmndocgooellb.supabase.co';
+const SB_KEY='sb_publishable_YhXk4NnoK8ucvMhIIAO02w_sz1cJA3M'; // publishable key: safe in the browser, data protected by RLS
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'manipulados-auth'}});
+
+/* ---------- state ---------- */
+const CK='manipulados-cache-v2', QK='manipulados-fila-v1';
+let P=[],PM={},T=[],DOSES_DIA=0,CFG={titulo:'Meus manipulados',subtitulo:'',inicio:null};
+let S={inicio:null,horas:{},checks:{}};
+let uid=null,online=navigator.onLine,syncState='ok';
+let fila=[];try{fila=JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){}
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const br=s=>pd(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+const brs=s=>pd(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const wd=s=>pd(s).toLocaleDateString('pt-BR',{weekday:'long'});
+const wds=s=>pd(s).toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
+const today=()=>ymd(new Date());
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const toMin=h=>{const[a,b]=(h||'0:0').split(':').map(Number);return a*60+b};
+const isOn=(d,t,p)=>!!(S.checks[d]&&S.checks[d][t+'.'+p]);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sel=today();
+
+/* ---------- data load ---------- */
+function aplica(d){
+ CFG=d.cfg;P=d.produtos;T=d.turnos;
+ PM=Object.fromEntries(P.map(p=>[p.id,p]));
+ DOSES_DIA=T.reduce((a,t)=>a+t.it.length,0);
+ S.inicio=CFG.inicio;S.horas=Object.fromEntries(T.map(t=>[t.id,t.hora]));
+ S.checks={};
+ d.marcacoes.forEach(m=>{(S.checks[m.dia]=S.checks[m.dia]||{})[m.turno+'.'+m.produto]=Date.parse(m.marcado_em)||1});
+ // re-apply queued offline changes on top of server data
+ fila.forEach(op=>{if(op.t==='mark'){const o=(S.checks[op.dia]=S.checks[op.dia]||{});const k=op.turno+'.'+op.produto;if(op.on)o[k]=Date.parse(op.at)||1;else delete o[k]}});
+ $('titulo').textContent=CFG.titulo||'Meus manipulados';
+ $('subtitulo').textContent=CFG.subtitulo||'';
+}
+function guardaCache(d){try{localStorage.setItem(CK,JSON.stringify({uid,d}))}catch(e){}}
+function cacheLocal(){try{const c=JSON.parse(localStorage.getItem(CK)||'null');return c&&c.uid===uid?c.d:null}catch(e){return null}}
+
+async function carrega(){
+ const r=await Promise.all([
+  sb.from('manip_config').select('titulo,subtitulo,inicio').maybeSingle(),
+  sb.from('manip_produtos').select('*').order('ordem'),
+  sb.from('manip_turnos').select('*').order('ordem'),
+  sb.from('manip_marcacoes').select('dia,turno,produto,marcado_em')
+ ]);
+ const err=r.find(x=>x.error);if(err)throw err.error;
+ if(!r[0].data)throw new Error('sem-dados');
+ const d={
+  cfg:r[0].data,
+  produtos:r[1].data.map(p=>({id:p.id,n:p.nome,q:p.quantidade,comp:p.composicao,emb:p.embalagem,un:p.unidade,pd:p.por_dose,dd:p.doses_dia,total:p.total,val:p.validade})),
+  turnos:r[2].data.map(t=>({id:t.id,n:t.nome,c:t.curto,nota:t.nota,hora:String(t.hora).slice(0,5),it:t.itens})),
+  marcacoes:r[3].data
+ };
+ guardaCache(d);return d;
+}
+
+/* ---------- writes (with offline queue) ---------- */
+function salvaFila(){try{localStorage.setItem(QK,JSON.stringify(fila))}catch(e){}}
+async function exec(op){
+ if(op.t==='mark'){
+  if(op.on){const{error}=await sb.from('manip_marcacoes').upsert({dia:op.dia,turno:op.turno,produto:op.produto,marcado_em:op.at});if(error)throw error}
+  else{const{error}=await sb.from('manip_marcacoes').delete().match({dia:op.dia,turno:op.turno,produto:op.produto});if(error)throw error}
+ }else if(op.t==='inicio'){const{error}=await sb.from('manip_config').update({inicio:op.v,atualizado_em:new Date().toISOString()}).eq('user_id',uid);if(error)throw error}
+ else if(op.t==='hora'){const{error}=await sb.from('manip_turnos').update({hora:op.v}).match({user_id:uid,id:op.id});if(error)throw error}
+ else if(op.t==='limpa'){const{error}=await sb.from('manip_marcacoes').delete().eq('user_id',uid);if(error)throw error}
+}
+let flushing=false;
+async function flush(){
+ if(flushing||!fila.length||!uid)return;flushing=true;setSync('busy');
+ try{while(fila.length){await exec(fila[0]);fila.shift();salvaFila()}setSync('ok')}
+ catch(e){setSync('pend')}
+ flushing=false;
+}
+function enfileira(op){fila.push(op);salvaFila();flush()}
+
+function setSync(s){syncState=s;paintSync()}
+function paintSync(){
+ const n=fila.length;
+ $('sync').textContent=syncState==='busy'?'Salvando…':n?`${n} alteração${n>1?'ões':''} aguardando internet — já ficam salvas neste aparelho`:'Salvo na nuvem ✓';
+}
+
+/* ---------- views (same logic as the original artifact) ---------- */
+function tState(d,t){
+ if(d<S.inicio)return 'off';
+ const n=t.it.filter(p=>isOn(d,t.id,p)).length;
+ if(n===t.it.length)return 'ok';
+ const td=today();
+ if(d<td||(d===td&&nowMin()>toMin(S.horas[t.id])+90))return 'late';
+ return n?'part':'pend';
+}
+const LBL={ok:'Tomado',late:'Atrasado',part:'Em andamento',pend:'Pendente',off:'Antes do início'};
+
+function renderDia(){
+ const td=today(),d=sel;
+ const rel=d===td?'Hoje':d===addD(td,-1)?'Ontem':d===addD(td,1)?'Amanhã':'';
+ let h=`<div class="dnav"><button class="ib" data-a="nav" data-n="-1" aria-label="Dia anterior">‹</button><h2>${rel||brs(d)}<small>${wd(d)}, ${br(d)}</small></h2>${d!==td?'<button class="pill" data-a="hoje">Hoje</button>':''}<button class="ib" data-a="nav" data-n="1" aria-label="Próximo dia">›</button></div>`;
+ if(d<S.inicio){h+=`<p class="off">Este dia é antes do início do tratamento (${br(S.inicio)}). Ajuste a data de início na aba Estoque e validade se você começou antes.</p>`;$('v-hoje').innerHTML=h;return}
+ h+=T.map(t=>{
+  const st=tState(d,t),all=t.it.every(p=>isOn(d,t.id,p));
+  return `<section class="turno ${st}"><div class="hora">${esc(S.horas[t.id])}</div><div><h3>${esc(t.n)} <span class="chip">${LBL[st]}</span></h3><p class="nota">${esc(t.nota)}</p><ul class="itens">${t.it.filter(p=>PM[p]).map(p=>{const on=isOn(d,t.id,p);return `<li><button class="item${on?' on':''}" data-a="tog" data-t="${t.id}" data-p="${p}" aria-pressed="${on}"><span class="box"></span><span><b>${esc(PM[p].n)}</b><small>${esc(PM[p].q)}</small></span></button></li>`}).join('')}</ul>${t.it.length>1?`<button class="tudo${all?' ghost':''}" data-a="all" data-t="${t.id}">${all?'Desmarcar turno':'Tomei tudo deste turno'}</button>`:''}</div></section>`;
+ }).join('');
+ $('v-hoje').innerHTML=h;
+}
+
+function monday(s){const d=pd(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ymd(d)}
+function renderSemana(){
+ const m=monday(sel),td=today();
+ let tom=0,esq=0,prev=0;
+ let rows=`<div class="wr"><span class="dl">Dia</span>${T.map(t=>`<span>${esc(t.c)}</span>`).join('')}</div>`;
+ for(let i=0;i<7;i++){
+  const d=addD(m,i);
+  rows+=`<div class="wr${d===td?' hj':''}"><button class="dl" data-a="goto" data-d="${d}"><span style="text-transform:capitalize">${wds(d)}</span><small>${brs(d)}</small></button>${T.map(t=>{
+   const st=tState(d,t),n=t.it.filter(p=>isOn(d,t.id,p)).length;
+   if(st!=='off'){tom+=n;if(st==='late')esq+=t.it.length-n;else prev+=t.it.length-n}
+   const sym=st==='ok'?'✓':st==='late'?(n?n+'/'+t.it.length:'!'):st==='part'?n+'/'+t.it.length:'';
+   return `<span><span class="dot ${st==='pend'?'':st}" title="${LBL[st]}">${sym}</span></span>`}).join('')}</div>`;
+ }
+ $('v-semana').innerHTML=`<div class="dnav"><button class="ib" data-a="nav" data-n="-7" aria-label="Semana anterior">‹</button><h2>Semana<small>${br(m)} a ${br(addD(m,6))}</small></h2>${monday(td)!==m?'<button class="pill" data-a="hoje">Atual</button>':''}<button class="ib" data-a="nav" data-n="7" aria-label="Próxima semana">›</button></div>
+ <div class="wk" style="--nt:${T.length}">${rows}</div>
+ <div class="leg"><span><i class="dot ok"></i>Tudo tomado</span><span><i class="dot part"></i>Parcial</span><span><i class="dot late"></i>Esquecido/atrasado</span><span><i class="dot"></i>Ainda não chegou</span></div>
+ <div class="resumo"><div><b>${tom}</b><span>doses tomadas</span></div><div class="${esq?'bad':''}"><b>${esq}</b><span>esquecidas</span></div><div><b>${prev}</b><span>ainda por vir</span></div></div>
+ <p class="nota">Toque em um dia para abrir e marcar (vale para dias passados também).</p>`;
+}
+
+function stock(p){
+ const td=today();let tom=0,tomH=0,perd=0;
+ for(const d in S.checks){const o=S.checks[d];for(const k in o)if(o[k]&&k.split('.')[1]===p.id){tom++;if(d===td)tomH++}}
+ let n=0;for(let d=S.inicio;d<td&&n<500;d=addD(d,1),n++)for(const t of T)if(t.it.includes(p.id)&&!isOn(d,t.id,p.id))perd++;
+ const rest=Math.max(0,p.total-tom),restH=Math.max(0,p.dd-tomH);
+ const dias=rest===0?0:rest<=restH?1:1+Math.ceil((rest-restH)/p.dd);
+ const fim=dias?addD(td,dias-1):null;
+ const ateVal=p.val?diff(td,p.val)+1:9999;
+ const cap=Math.max(0,ateVal*p.dd-tomH);
+ return {tom,perd,rest,fim,ateVal,folga:cap-rest};
+}
+let resetArm=false;
+function renderEstoque(){
+ const st=P.map(p=>[p,stock(p)]);
+ let al='';
+ st.filter(([,s])=>s.folga<0&&s.rest>0).forEach(([p,s])=>{
+  al+=`<div class="alerta"><h3>${esc(p.n)} vence antes de acabar</h3><p>Validade ${br(p.val)}. Mesmo tomando todas as doses certinho, vão sobrar cerca de <b>${-s.folga} ${p.pd===1?esc(p.un):'doses'}</b> vencidas (${Math.ceil(-s.folga/p.dd)} dia${Math.ceil(-s.folga/p.dd)>1?'s':''} de tratamento). Não dá para pular nenhuma dose — vale perguntar à farmácia ou à médica se pode tomar até o fim ou se deve parar no vencimento.</p></div>`;
+ });
+ // a product that runs out well before the rest of the cycle
+ const fins=st.map(([,s])=>s.fim).filter(Boolean).sort();const ciclo=fins[fins.length-1];
+ st.forEach(([p,s])=>{if(s.fim&&ciclo&&diff(s.fim,ciclo)>7)al+=`<div class="alerta info"><h3>${esc(p.n)} acaba antes do resto</h3><p>Termina por volta de <b>${br(s.fim)}</b>, enquanto o restante vai até ~${br(ciclo)}. Se a ideia é manter até o fim do ciclo, faltam ~${diff(s.fim,ciclo)*p.dd} doses — recompre antes.</p></div>`});
+ const cards=st.map(([p,s])=>{
+  const pct=Math.round(s.tom/p.total*100),warn=s.folga<0&&s.rest>0;
+  const caps=s.rest*p.pd;
+  const fg=s.rest===0?'<p class="folga">Terminado.</p>':warn?`<p class="folga neg">Folga negativa: sobram ~${-s.folga} ${p.pd===1?esc(p.un):'doses'} na validade.</p>`:`<p class="folga">Você pode pular até <b>${s.folga} dose${s.folga===1?'':'s'}</b> (${Math.floor(s.folga/p.dd)} dia${Math.floor(s.folga/p.dd)===1?'':'s'}) e ainda terminar dentro da validade.</p>`;
+  return `<article class="card${warn?' warn':''}"><h3>${esc(p.n)}</h3><p class="comp">${esc(p.comp)}<br>${esc(p.emb)} · ${p.pd===1&&p.dd===1?'1 por dia':p.dd+'× ao dia, '+esc(p.q)}</p>
+  <div class="mbar"><i style="width:${pct}%"></i></div>
+  <dl class="kv"><dt>Tomadas</dt><dd>${s.tom} de ${p.total} doses</dd><dt>Restam</dt><dd>${s.rest} doses${p.pd>1?' ('+caps+' cáps)':''}</dd><dt>Termina por volta de</dt><dd>${s.fim?br(s.fim):'—'}</dd><dt>Validade</dt><dd>${p.val?br(p.val)+' ('+(s.ateVal>0?s.ateVal+' dias':'vencido')+')':'—'}</dd><dt>Doses esquecidas</dt><dd style="${s.perd?'color:var(--late)':''}">${s.perd}</dd></dl>${fg}</article>`;
+ }).join('');
+ $('v-estoque').innerHTML=`${al}<div class="cards">${cards}</div>
+ <div class="cfg"><h2>Ajustes</h2><p>"Termina por volta de" considera que você toma tudo daqui em diante. Cada dose esquecida empurra o fim um pouco mais perto da validade.</p>
+ <div class="fl"><label>Início do tratamento<input type="date" id="inicio" value="${S.inicio}"></label>${T.map(t=>`<label>${esc(t.n)}<input type="time" data-h="${t.id}" value="${esc(S.horas[t.id])}"></label>`).join('')}</div>
+ <h2 style="margin-top:28px">Dados</h2>
+ <p>Tudo fica no seu banco do Supabase, protegido pelo seu login. Funciona sem internet: as marcações ficam neste aparelho e sobem quando a conexão voltar.</p>
+ <div class="row"><button class="tudo" data-a="csv">Exportar marcações (CSV)</button><button class="tudo ghost" data-a="sair">Sair da conta</button></div>
+ <button class="tudo ghost" style="margin-top:16px" data-a="reset">${resetArm?'Toque de novo para apagar todas as marcações':'Apagar todas as marcações'}</button></div>`;
+}
+
+function header(){
+ const td=today();let n=0;
+ for(const t of T)for(const p of t.it)if(isOn(td,t.id,p))n++;
+ $('pnum').textContent=n+'/'+DOSES_DIA;$('pbar').style.width=(DOSES_DIA?n/DOSES_DIA*100:0)+'%';
+}
+const views=['hoje','semana','estoque'];
+function tab(){const h=location.hash.slice(1);return views.includes(h)?h:'hoje'}
+function render(){
+ if(!uid||!T.length)return;
+ const v=tab();
+ views.forEach(x=>{$('v-'+x).hidden=x!==v});
+ document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.tab===v));
+ header();paintSync();
+ if(v==='hoje')renderDia();else if(v==='semana')renderSemana();else renderEstoque();
+}
+
+/* ---------- actions ---------- */
+function marca(d,t,p,on){
+ const o=(S.checks[d]=S.checks[d]||{}),k=t+'.'+p,at=new Date().toISOString();
+ if(on)o[k]=Date.parse(at);else delete o[k];
+ enfileira({t:'mark',dia:d,turno:t,produto:p,on,at});
+}
+function csv(){
+ const linhas=[['dia','turno','produto','marcado_em']];
+ Object.keys(S.checks).sort().forEach(d=>Object.keys(S.checks[d]).sort().forEach(k=>{const[t,p]=k.split('.');const v=S.checks[d][k];linhas.push([d,(T.find(x=>x.id===t)||{}).n||t,(PM[p]||{}).n||p,v>1?new Date(v).toISOString():''])}));
+ const txt=linhas.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv'}));a.download='manipulados-'+today()+'.csv';a.click();
+}
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a;
+ if(a==='tog'){marca(sel,b.dataset.t,b.dataset.p,!isOn(sel,b.dataset.t,b.dataset.p))}
+ else if(a==='all'){const t=T.find(x=>x.id===b.dataset.t);const all=t.it.every(p=>isOn(sel,t.id,p));t.it.forEach(p=>{if(all||!isOn(sel,t.id,p))marca(sel,t.id,p,!all)})}
+ else if(a==='nav')sel=addD(sel,+b.dataset.n);
+ else if(a==='hoje')sel=today();
+ else if(a==='goto'){sel=b.dataset.d;location.hash='hoje'}
+ else if(a==='reset'){if(!resetArm){resetArm=true;setTimeout(()=>{resetArm=false;if(tab()==='estoque')render()},4000)}else{resetArm=false;S.checks={};fila=fila.filter(o=>o.t!=='mark');enfileira({t:'limpa'})}}
+ else if(a==='csv'){csv();return}
+ else if(a==='sair'){await sb.auth.signOut();try{localStorage.removeItem(CK)}catch(e){}location.reload();return}
+ else if(a==='modo'){loginModo=loginModo==='entrar'?'criar':'entrar';telaLogin();return}
+ render();
+});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='inicio'&&el.value){S.inicio=el.value;CFG.inicio=el.value;enfileira({t:'inicio',v:el.value});render()}
+ else if(el.dataset&&el.dataset.h&&el.value){S.horas[el.dataset.h]=el.value;const t=T.find(x=>x.id===el.dataset.h);if(t)t.hora=el.value;enfileira({t:'hora',id:el.dataset.h,v:el.value});render()}
+});
+window.addEventListener('hashchange',render);
+window.addEventListener('online',()=>{online=true;flush();atualiza()});
+window.addEventListener('offline',()=>{online=false});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid){flush();atualiza()}});
+setInterval(()=>{if(tab()!=='estoque')render()},60000);
+
+/* ---------- login ---------- */
+let loginModo='entrar';
+function telaLogin(msg,err){
+ $('app').hidden=true;$('hdr').hidden=true;$('v-login').hidden=false;
+ const criar=loginModo==='criar';
+ $('v-login').innerHTML=`<h2>${criar?'Criar sua conta':'Entrar'}</h2>
+ <p>${criar?'Use seu e-mail e uma senha. Na primeira entrada, seus manipulados e marcações já aparecem.':'Entre uma vez neste aparelho e ele fica conectado.'}</p>
+ ${msg?`<p class="msg${err?' err':''}">${esc(msg)}</p>`:''}
+ <form id="fl"><label>E-mail<input type="email" name="email" autocomplete="email" required></label>
+ <label>Senha<input type="password" name="senha" autocomplete="${criar?'new-password':'current-password'}" minlength="6" required></label>
+ <button class="tudo" type="submit">${criar?'Criar conta':'Entrar'}</button></form>
+ <button class="link" data-a="modo">${criar?'Já tenho conta — entrar':'Primeira vez? Criar conta'}</button>`;
+ $('fl').onsubmit=async ev=>{
+  ev.preventDefault();const f=new FormData(ev.target),email=f.get('email').trim(),senha=f.get('senha');
+  ev.target.querySelector('button').disabled=true;
+  if(loginModo==='criar'){
+   const{data,error}=await sb.auth.signUp({email,password:senha,options:{emailRedirectTo:location.href.split('#')[0]}});
+   if(error)return telaLogin(traduz(error),true);
+   if(!data.session){loginModo='entrar';return telaLogin('Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre aqui.')}
+  }else{
+   const{error}=await sb.auth.signInWithPassword({email,password:senha});
+   if(error)return telaLogin(traduz(error),true);
+  }
+ };
+}
+function traduz(e){
+ const m=(e&&e.message)||'';
+ if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';
+ if(/not confirmed/i.test(m))return 'Falta confirmar o e-mail: abra o link que chegou na sua caixa de entrada.';
+ if(/already registered/i.test(m))return 'Esse e-mail já tem conta. Use "Entrar".';
+ if(/at least/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';
+ return m||'Não foi possível concluir. Verifique a internet e tente de novo.';
+}
+
+async function atualiza(){
+ if(!uid||!navigator.onLine||fila.length)return;
+ try{aplica(await carrega());render()}catch(e){}
+}
+async function entrou(user){
+ uid=user.id;
+ $('v-login').hidden=true;$('app').hidden=false;$('hdr').hidden=false;
+ const c=cacheLocal();
+ if(c){aplica(c);render()}else{$('v-hoje').innerHTML='<p class="off">Carregando seus dados…</p>'}
+ try{
+  await sb.rpc('manip_iniciar');
+  aplica(await carrega());render();flush();
+ }catch(e){
+  if(!c){
+   $('v-hoje').innerHTML=e&&e.message==='sem-dados'
+    ?'<p class="off">Sua conta está ativa, mas não encontrei dados de manipulados para ela. Peça para o Claude vincular os dados a esta conta.</p>'
+    :'<p class="off">Sem conexão para carregar os dados agora. Abra de novo quando tiver internet.</p>';
+  }else setSync('pend');
+ }
+}
+
+let iniciado=false;
+sb.auth.onAuthStateChange((ev,session)=>{
+ if(session&&session.user){if(!iniciado||uid!==session.user.id){iniciado=true;const u=session.user;setTimeout(()=>entrou(u),0)}}
+ else if(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION'){uid=null;iniciado=false;telaLogin()}
+});
+
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
