@@ -316,6 +316,10 @@ function renderEstoque(){
  $('v-estoque').innerHTML=`${al}<div class="cards">${cards}</div>
  <div class="cfg"><h2>Ajustes</h2><p>"Termina por volta de" considera que você toma tudo daqui em diante. Cada dose esquecida empurra o fim um pouco mais perto da validade.</p>
  <div class="fl"><label>Início do tratamento<input type="date" id="inicio" value="${S.inicio}"></label>${T.map(t=>`<label>${esc(t.n)}<input type="time" data-h="${t.id}" value="${esc(S.horas[t.id])}"></label>`).join('')}</div>
+ <h2 style="margin-top:28px">Lembretes</h2>
+ <p>Avisa no horário de cada turno que ainda não foi marcado e repete 30 min depois se continuar pendente. Se você mudar um horário acima, o lembrete muda junto.</p>
+ <p class="msg${pushSt.err?' err':''}" id="pushst">${esc(pushSt.txt)}</p>
+ <div class="row">${pushSt.on?'<button class="tudo" data-a="pteste">Enviar teste</button><button class="tudo ghost" data-a="pdes">Desativar neste aparelho</button>':pushSt.pode?'<button class="tudo" data-a="pativa">Ativar lembretes neste aparelho</button>':''}</div>
  <h2 style="margin-top:28px">Dados</h2>
  <p>Tudo fica no seu banco do Supabase, protegido pelo seu login. Funciona sem internet: as marcações ficam neste aparelho e sobem quando a conexão voltar.</p>
  <div class="row"><button class="tudo" data-a="csv">Exportar marcações (CSV)</button><button class="tudo ghost" data-a="sair">Sair da conta</button></div>
@@ -336,6 +340,46 @@ function render(){
  document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.tab===v));
  header();paintSync();
  if(v==='hoje')renderDia();else if(v==='semana')renderSemana();else renderEstoque();
+}
+
+/* ---------- lembretes (push) ---------- */
+const VAPID_PUB='BL1d-fg-6dkoRte_2wlNdlCJlfvn4LnB7Ntv8aYyvSqmyBExTf_Ko999Ex0umEsXu9e4iRLsJ-p-d1Lth6Q9xKs';
+let pushSt={on:false,pode:false,txt:'Verificando…',err:false};
+const temPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function b64u(s){const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))}
+function pushPinta(){if(tab()==='estoque')render()}
+async function pushEstado(){
+ if(!temPush()){pushSt={on:false,pode:false,txt:'Este navegador não suporta notificações. Instale o app pelo Chrome para ativar.',err:true};return pushPinta()}
+ if(Notification.permission==='denied'){pushSt={on:false,pode:false,txt:'As notificações estão bloqueadas para este app. Libere em Configurações do Android → Apps → Manipulados (ou no navegador) → Notificações.',err:true};return pushPinta()}
+ try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+  pushSt=sub?{on:true,pode:true,txt:'Lembretes ativos neste aparelho ✓',err:false}:{on:false,pode:true,txt:'Lembretes desligados neste aparelho.',err:false};
+ }catch(e){pushSt={on:false,pode:true,txt:'Não consegui verificar os lembretes.',err:true}}
+ pushPinta();
+}
+async function pushAtiva(){
+ pushSt.txt='Ativando…';pushPinta();
+ try{
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){pushSt={on:false,pode:perm!=='denied',txt:'Permissão de notificação não concedida.',err:true};return pushPinta()}
+  const reg=await navigator.serviceWorker.ready;
+  const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+  const j=sub.toJSON();
+  const{error}=await sb.from('manip_push_inscricoes').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,aparelho:navigator.userAgent.slice(0,160)});
+  if(error)throw error;
+  pushSt={on:true,pode:true,txt:'Lembretes ativos neste aparelho ✓ — enviando um teste…',err:false};pushPinta();
+  await pushTeste();
+ }catch(e){pushSt={on:false,pode:true,txt:'Não consegui ativar: '+((e&&e.message)||e),err:true};pushPinta()}
+}
+async function pushTeste(){
+ const{data,error}=await sb.functions.invoke('manip-lembretes',{body:{}});
+ pushSt.txt=error?'O teste falhou: '+error.message:(data&&data.enviados?'Teste enviado — deve aparecer em alguns segundos.':'Nenhum aparelho recebeu o teste. Tente desativar e ativar de novo.');
+ pushSt.err=!!error||!(data&&data.enviados);pushPinta();
+}
+async function pushDesativa(){
+ try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+  if(sub){await sb.from('manip_push_inscricoes').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}
+ }catch(e){}
+ pushEstado();
 }
 
 /* ---------- actions ---------- */
@@ -361,6 +405,9 @@ document.addEventListener('click',async e=>{
  else if(a==='goto'){sel=b.dataset.d;location.hash='hoje'}
  else if(a==='reset'){if(!resetArm){resetArm=true;setTimeout(()=>{resetArm=false;if(tab()==='estoque')render()},4000)}else{resetArm=false;S.checks={};fila=fila.filter(o=>o.t!=='mark');enfileira({t:'limpa'})}}
  else if(a==='csv'){csv();return}
+ else if(a==='pativa'){pushAtiva();return}
+ else if(a==='pteste'){pushSt.txt='Enviando teste…';pushSt.err=false;pushPinta();pushTeste();return}
+ else if(a==='pdes'){pushDesativa();return}
  else if(a==='sair'){await sb.auth.signOut();try{localStorage.removeItem(CK)}catch(e){}location.reload();return}
 
  render();
@@ -411,7 +458,7 @@ async function entrou(user){
  try{
   const ini=await sb.rpc('manip_iniciar');
   if(ini.error)console.error('manip_iniciar',ini.error);
-  aplica(await carrega());render();flush();
+  aplica(await carrega());render();flush();pushEstado();
  }catch(e){
   if(!c){
    $('v-hoje').innerHTML=e&&e.message==='sem-dados'

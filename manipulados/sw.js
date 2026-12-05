@@ -1,5 +1,5 @@
 // Service worker: app shell offline. Data calls to Supabase always go to the network.
-const CACHE = 'manipulados-v3';
+const CACHE = 'manipulados-v4';
 const SHELL = [
   './',
   './index.html',
@@ -47,4 +47,29 @@ self.addEventListener('fetch', e => {
       return r;
     }))
   );
+});
+
+// ---------- lembretes (web push) ----------
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Meus manipulados', {
+    body: d.body || '',
+    tag: d.tag || 'manipulados',
+    renotify: true,
+    requireInteraction: true,
+    icon: 'icons/icon-192.png',
+    badge: 'icons/icon-192.png',
+    vibrate: [200, 100, 200],
+    data: { url: d.url || './#hoje' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const alvo = new URL((e.notification.data && e.notification.data.url) || './#hoje', self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    for (const w of ws) if (w.url.startsWith(self.registration.scope)) { w.navigate(alvo).catch(() => {}); return w.focus(); }
+    return clients.openWindow(alvo);
+  }));
 });
