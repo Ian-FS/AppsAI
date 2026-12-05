@@ -420,12 +420,13 @@ async function entrou(user){
  const c=cacheLocal();
  if(c){aplica(c);render()}else{$('v-hoje').innerHTML='<p class="off">Carregando seus dados…</p>'}
  try{
-  await sb.rpc('manip_iniciar');
+  const ini=await sb.rpc('manip_iniciar');
+  if(ini.error)console.error('manip_iniciar',ini.error);
   aplica(await carrega());render();flush();
  }catch(e){
   if(!c){
    $('v-hoje').innerHTML=e&&e.message==='sem-dados'
-    ?'<p class="off">Sua conta está ativa, mas não encontrei dados de manipulados para ela. Peça para o Claude vincular os dados a esta conta.</p>'
+    ?'<p class="off">Sua conta está ativa, mas não encontrei dados de manipulados para ela. Toque para tentar de novo.</p><button class="tudo" onclick="location.reload()">Tentar de novo</button>'
     :'<p class="off">Sem conexão para carregar os dados agora. Abra de novo quando tiver internet.</p>';
   }else setSync('pend');
  }
